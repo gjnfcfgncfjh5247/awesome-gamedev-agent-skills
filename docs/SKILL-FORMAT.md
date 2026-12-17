@@ -207,7 +207,7 @@ A new skill is not complete until it is reachable:
 
 1. Add its triggers and composition to `router/references/routing-table.md`. Update
    `router/SKILL.md` for new engines, important overlaps or a change in how to start.
-2. Add it to the complete and category bundles in `.claude-plugin/marketplace.json`.
+2. Add it to the `gamedev` plugin in `.claude-plugin/marketplace.json`.
 3. Update the README catalog and count.
 4. Add `agents/openai.yaml` when a useful display name and starter prompt can be defined.
 5. Add trigger evals (below).
@@ -234,7 +234,7 @@ python -m unittest discover -s tests -v
 ```
 
 The validator checks frontmatter, naming, file size, local links and bundled resource paths,
-OpenAI UI metadata, JSON assets, router coverage, marketplace bundles, and
+OpenAI UI metadata, JSON assets, router coverage, the marketplace plugin, and
 catalog counts. These fail the run.
 
 It also prints `WARNING` lines for the writing rules above: a description with no `Not for`

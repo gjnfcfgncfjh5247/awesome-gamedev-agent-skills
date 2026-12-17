@@ -153,30 +153,23 @@ claude plugin marketplace add gamedev-skills/awesome-gamedev-agent-skills
 claude plugin install gamedev@awesome-gamedev-agent-skills
 ```
 
-For a smaller install, choose a bundle. Each engine and category has its own plugin.
-
-```bash
-claude plugin install router@awesome-gamedev-agent-skills        # routes among installed skills
-claude plugin install godot@awesome-gamedev-agent-skills         # engine: godot | unity | unreal | ebitengine | web-engines | other-engines
-claude plugin install disciplines@awesome-gamedev-agent-skills   # cross-engine concepts
-claude plugin install genres@awesome-gamedev-agent-skills        # genre templates
-claude plugin install workflows@awesome-gamedev-agent-skills     # Game Loop / jam / prototype / shipping
-```
+`gamedev` is the only plugin in the marketplace: every skill and the router come in one
+install. For a smaller set, use the skills CLI with `--skill` (see above).
 
 Verify with `/plugin` or `/skills` inside Claude Code, or `claude plugin list` in your shell. Plugin
-skills are namespaced by plugin, so to invoke one directly type `/<plugin>:<skill>`, for example
-`/gamedev:router` or `/godot:godot-tilemap`. Add the [router line](#make-skills-start-on-their-own)
+skills are namespaced by plugin, so to invoke one directly type `/gamedev:<skill>`, for example
+`/gamedev:router` or `/gamedev:godot-tilemap`. Add the [router line](#make-skills-start-on-their-own)
 for plugin installs too.
 
 Add `--scope project` to `claude plugin marketplace add` and `claude plugin install` to record
 them in the project's settings and share them with your team. To pick up a new release, run
 `claude plugin marketplace update awesome-gamedev-agent-skills`, then
-`claude plugin update gamedev@awesome-gamedev-agent-skills` (or the plugin you installed).
+`claude plugin update gamedev@awesome-gamedev-agent-skills`.
 
 **Many skills installed?** Claude Code fits the list of skill descriptions into 1% of
 the context window by default. If space runs out it can drop descriptions for less
 frequently used skills. Where available, run `/skill-doctor` to see usage and context
-cost. For a smaller install, use `router` and your engine bundle.
+cost. For a smaller install, use the skills CLI to add the router and your engine's skills.
 For a larger list, see [Claude Code's skill budget](https://code.claude.com/docs/en/skills#skill-descriptions-are-cut-short)
 and the `skillListingBudgetFraction` setting.
 
@@ -257,11 +250,11 @@ npx skills add gamedev-skills/awesome-gamedev-agent-skills -a gemini-cli   # or:
 ```
 
 Codex can also install the library as a native plugin. It reads this repository's
-Claude Code marketplace, so the bundles are the same:
+Claude Code marketplace, so it installs the same `gamedev` plugin:
 
 ```bash
 codex plugin marketplace add gamedev-skills/awesome-gamedev-agent-skills
-codex plugin add gamedev@awesome-gamedev-agent-skills   # or router@… plus godot@…, unity@…, web-engines@…
+codex plugin add gamedev@awesome-gamedev-agent-skills
 ```
 
 Plugin skills show up as `gamedev:<name>`. Start a new session after installing.

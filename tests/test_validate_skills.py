@@ -156,82 +156,66 @@ class ValidatorTests(unittest.TestCase):
         self.assertEqual(len(errors), 1)
         self.assertIn("docs/missing.md", errors[0])
 
-    def test_marketplace_requires_strict_false_for_explicit_paths(self) -> None:
-        skill = self.write_skill("godot", "test-skill")
+    def write_router(self) -> Path:
         router = self.repo_root / "router" / "SKILL.md"
         router.parent.mkdir()
         router.write_text(
             "---\nname: router\ndescription: Routes fixtures. Use when selecting a test skill.\n---\n",
             encoding="utf-8",
         )
-        plugins = []
-        for name in (
-            "gamedev",
-            "router",
-            "godot",
-            "unity",
-            "unreal",
-            "ebitengine",
-            "web-engines",
-            "other-engines",
-            "disciplines",
-            "genres",
-            "workflows",
-        ):
-            paths: list[str] = []
-            if name == "gamedev":
-                paths = ["./skills/godot/test-skill", "./router"]
-            elif name == "router":
-                paths = ["./router"]
-            elif name == "godot":
-                paths = ["./skills/godot/test-skill"]
-            plugin = {"name": name, "source": "./", "strict": False, "skills": paths}
-            plugins.append(plugin)
-        plugins[0].pop("strict")
+        return router
+
+    def write_marketplace(self, plugins: list[dict]) -> None:
         manifest = self.repo_root / ".claude-plugin" / "marketplace.json"
         manifest.parent.mkdir()
         manifest.write_text(json.dumps({"plugins": plugins}), encoding="utf-8")
+
+    def test_marketplace_with_only_the_gamedev_plugin_passes(self) -> None:
+        skill = self.write_skill("godot", "test-skill")
+        router = self.write_router()
+        self.write_marketplace([{
+            "name": "gamedev", "source": "./", "strict": False,
+            "skills": ["./skills/godot/test-skill", "./router"],
+        }])
+
+        self.assertEqual(validate_skills.validate_marketplace([skill, router]), [])
+
+    def test_marketplace_requires_strict_false_for_explicit_paths(self) -> None:
+        skill = self.write_skill("godot", "test-skill")
+        router = self.write_router()
+        self.write_marketplace([{
+            "name": "gamedev", "source": "./",
+            "skills": ["./skills/godot/test-skill", "./router"],
+        }])
 
         errors = validate_skills.validate_marketplace([skill, router])
 
         self.assertTrue(any("'gamedev' must set strict=false" in error for error in errors))
 
-    def test_checkout_folder_named_like_a_category_passes_bundle_check(self) -> None:
-        # A checkout folder called "godot" makes router/SKILL.md's grandparent
-        # folder name "godot"; the router must still not count as a Godot skill.
-        root = self.repo_root / "godot"
-        root.mkdir()
-        with patch.object(validate_skills, "REPO_ROOT", root):
-            skill = root / "skills" / "godot" / "test-skill" / "SKILL.md"
-            skill.parent.mkdir(parents=True)
-            skill.write_text(
-                "---\nname: test-skill\ndescription: Handles fixtures. Use when testing.\n---\n",
-                encoding="utf-8",
-            )
-            router = root / "router" / "SKILL.md"
-            router.parent.mkdir()
-            router.write_text(
-                "---\nname: router\ndescription: Routes fixtures. Use when selecting a test skill.\n---\n",
-                encoding="utf-8",
-            )
-            plugins = []
-            for name in (
-                "gamedev", "router", "godot", "unity", "unreal", "ebitengine",
-                "web-engines", "other-engines", "disciplines", "genres", "workflows",
-            ):
-                paths = {
-                    "gamedev": ["./skills/godot/test-skill", "./router"],
-                    "router": ["./router"],
-                    "godot": ["./skills/godot/test-skill"],
-                }.get(name, [])
-                plugins.append({"name": name, "source": "./", "strict": False, "skills": paths})
-            manifest = root / ".claude-plugin" / "marketplace.json"
-            manifest.parent.mkdir()
-            manifest.write_text(json.dumps({"plugins": plugins}), encoding="utf-8")
+    def test_marketplace_rejects_plugins_other_than_gamedev(self) -> None:
+        skill = self.write_skill("godot", "test-skill")
+        router = self.write_router()
+        self.write_marketplace([
+            {"name": "gamedev", "source": "./", "strict": False,
+             "skills": ["./skills/godot/test-skill", "./router"]},
+            {"name": "godot", "source": "./", "strict": False,
+             "skills": ["./skills/godot/test-skill"]},
+        ])
 
-            errors = validate_skills.validate_marketplace([skill, router])
+        errors = validate_skills.validate_marketplace([skill, router])
 
-        self.assertFalse(any("does not exactly match" in error for error in errors), errors)
+        self.assertTrue(any("only the 'gamedev' plugin" in error for error in errors), errors)
+
+    def test_marketplace_gamedev_must_contain_every_skill(self) -> None:
+        skill = self.write_skill("godot", "test-skill")
+        router = self.write_router()
+        self.write_marketplace([
+            {"name": "gamedev", "source": "./", "strict": False, "skills": ["./router"]},
+        ])
+
+        errors = validate_skills.validate_marketplace([skill, router])
+
+        self.assertTrue(any("'gamedev' bundle mismatch" in error for error in errors), errors)
 
     def write_reference(self, skill: Path, name: str, text: str) -> Path:
         path = skill.parent / "references" / name

@@ -45,11 +45,24 @@ def _snapshot() -> bytes:
     )
 
 
+# The portable development plugin carries only these skills. The marketplace
+# publishes a single plugin, `gamedev`, so this list lives here.
+GAME_STARTER_SKILLS = (
+    "./skills/workflows/game-loop",
+    "./skills/disciplines/game-visuals",
+    "./skills/web-engines/web-game-playtest",
+)
+
+
 def _files(source: zipfile.ZipFile, bundle: str) -> dict[str, bytes]:
-    """Use the same bundle membership as the installer, including the router."""
-    manifest = json.loads(source.read(".claude-plugin/marketplace.json"))
-    plugin, = (item for item in manifest["plugins"] if item["name"] == bundle)
-    roots = {root.removeprefix("./") for root in plugin["skills"]}
+    """Use the same skill membership as the installer, including the router."""
+    if bundle == "game-starter":
+        skill_paths = GAME_STARTER_SKILLS
+    else:
+        manifest = json.loads(source.read(".claude-plugin/marketplace.json"))
+        plugin, = (item for item in manifest["plugins"] if item["name"] == bundle)
+        skill_paths = plugin["skills"]
+    roots = {root.removeprefix("./") for root in skill_paths}
     files = {name: source.read(name) for name in ("LICENSE", "NOTICE")}
     seen = set()
     for entry in source.infolist():

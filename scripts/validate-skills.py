@@ -347,30 +347,9 @@ def validate_marketplace(files: list[Path]) -> list[str]:
         extra = sorted(by_name.get("gamedev", set()) - expected_all)
         errors.append(f"{_display(path)}: 'gamedev' bundle mismatch; missing={missing}, extra={extra}")
 
-    category_plugins = {
-        "godot": "godot",
-        "unity": "unity",
-        "unreal": "unreal",
-        "ebitengine": "ebitengine",
-        "web-engines": "web-engines",
-        "other-engines": "other-engines",
-        "disciplines": "disciplines",
-        "genres": "genres",
-        "workflows": "workflows",
-    }
-    for plugin_name, category in category_plugins.items():
-        expected = {
-            f"./{skill.parent.relative_to(REPO_ROOT).as_posix()}"
-            for skill in files
-            # Compare the path under the repo root, not the grandparent folder name:
-            # router/SKILL.md's grandparent is the checkout folder itself, which may
-            # share a category's name.
-            if skill.parent.parent.relative_to(REPO_ROOT).as_posix() == f"skills/{category}"
-        }
-        if by_name.get(plugin_name) != expected:
-            errors.append(f"{_display(path)}: bundle {plugin_name!r} does not exactly match skills/{category}")
-    if by_name.get("router") != {"./router"}:
-        errors.append(f"{_display(path)}: 'router' bundle must contain only ./router")
+    extra_plugins = sorted(name for name in by_name if name != "gamedev")
+    if extra_plugins:
+        errors.append(f"{_display(path)}: only the 'gamedev' plugin is published; remove {extra_plugins}")
     return errors
 
 

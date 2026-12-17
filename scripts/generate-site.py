@@ -1376,39 +1376,6 @@ def build_router(out: Path, site: Site) -> bool:
     return True
 
 
-def load_plugins() -> list[tuple[str, str]]:
-    path = REPO_ROOT / ".claude-plugin" / "marketplace.json"
-    if not path.is_file():
-        return []
-    try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-        return [(p["name"], p.get("description", "")) for p in data.get("plugins", [])]
-    except (ValueError, KeyError, TypeError):
-        return []
-
-
-def bundle_chips(site: Site) -> str:
-    chips = []
-    for name, _desc in load_plugins():
-        if name == "gamedev":
-            what = f"Everything · {len(site.skills)} skills"
-        elif name == "game-starter":
-            what = "Small project bundle · 3 skills"
-        elif name == "router":
-            what = "Picks the right skills"
-        elif name in CATEGORY_META:
-            count = len(site.by_cat.get(name, []))
-            what = f"{CATEGORY_META[name][0]} · {count} skill{'s' if count != 1 else ''}"
-        else:
-            what = ""
-        cmd = f"claude plugin install {name}@{PLUGIN_MARKETPLACE}"
-        chips.append(
-            f'<button class="bundle" type="button" data-copy="{esc(cmd)}" aria-label="Copy: {esc(cmd)}">'
-            f"<code>{esc(name)}</code><span>{esc(what)}</span>{icon('copy')}</button>"
-        )
-    return "".join(chips)
-
-
 def build_install_pages(out: Path, skills: list[Skill], base_url: str, site: Site | None = None) -> None:
     site = site or _site(skills, base_url)
     total = len(skills)
@@ -1416,14 +1383,10 @@ def build_install_pages(out: Path, skills: list[Skill], base_url: str, site: Sit
         f'<a class="card agent" href="{slug}/"><b>{esc(info[0])}</b><span class="card-go">{icon("arrow")}</span></a>'
         for slug, info in AGENTS.items()
     )
-    chips = bundle_chips(site)
-    plugin_html = ""
-    if chips:
-        plugin_html = f"""<details id="plugin" class="options"><summary>Claude Code plugin bundles {icon("chev", "ico chev")}</summary>
+    plugin_html = f"""<details id="plugin" class="options"><summary>Claude Code plugin {icon("chev", "ico chev")}</summary>
 <p>The <code>gamedev</code> plugin includes the library and router. If you used the install command above, you’re ready to go.</p>
 {cmd_block([f"claude plugin marketplace add {REPO_SLUG}", f"claude plugin install gamedev@{PLUGIN_MARKETPLACE}"], "Claude Code")}
-<p class="bundles-hint">Click a bundle to copy its install command.</p>
-<div class="bundles">{chips}</div></details>"""
+</details>"""
 
     body = f"""
 <section class="page-hero">
