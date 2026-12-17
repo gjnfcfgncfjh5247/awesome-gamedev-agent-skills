@@ -155,7 +155,7 @@ a skill, update both in the same PR.
    instead of re-teaching primitives.
 4. **Re-validate.** Run the validator (it checks `router/SKILL.md` too) and confirm a sample
    prompt routes to the new skill.
-5. **Wire distribution.** Add the skill to the complete and category bundles in
+5. **Wire distribution.** Add the skill to the `gamedev` plugin in
    [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json), then update the README
    catalog/count. The validator checks these connections.
 

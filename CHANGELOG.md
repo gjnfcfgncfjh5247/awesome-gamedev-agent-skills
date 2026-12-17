@@ -7,6 +7,11 @@ and releases use [semantic versioning](https://semver.org/).
 
 ### Changed
 
+- **One Claude Code plugin.** The marketplace now publishes only `gamedev`, which holds the
+  router and every skill. The `router`, `game-starter`, engine and category plugins are gone:
+  if you installed one, uninstall it and run
+  `claude plugin install gamedev@awesome-gamedev-agent-skills`. Skills are invoked as
+  `/gamedev:<skill>`.
 - **Skills start on their own more often.** The README and install guide give one line to add
   to your project's `AGENTS.md` (or `CLAUDE.md` / `GEMINI.md`) so the agent opens the router
   first, plus a prompt that installs the library and adds the line for you.
